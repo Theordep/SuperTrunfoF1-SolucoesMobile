@@ -1,98 +1,115 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// app/(tabs)/index.tsx
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React from 'react';
+import {
+  Image,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+// Importando nossos dados. Como o arquivo é .js e estamos em um .tsx,
+// pode ser necessário ajustar as configurações do tsconfig, mas o Expo geralmente lida com isso.
+// O '../../' volta duas pastas para chegar na raiz do projeto.
+import { pilots } from '../../pilots.js';
 
 export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" />
+      <ScrollView>
+        <View style={styles.header}>
+          <Text style={styles.title}>Super Trunfo F1 🏎️</Text>
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Usamos .map() para percorrer a lista de pilotos e criar uma carta para cada um */}
+        {pilots.map((pilot) => (
+          <View key={pilot.id} style={styles.card}>
+            <Image source={{ uri: pilot.image }} style={styles.pilotImage} />
+            <View style={styles.infoContainer}>
+              <Text style={styles.pilotName}>{pilot.name}</Text>
+              <Text style={styles.pilotDetail}>
+                <Text style={{ fontWeight: 'bold' }}>Equipe:</Text> {pilot.team}
+              </Text>
+              <Text style={styles.pilotDetail}>
+                <Text style={{ fontWeight: 'bold' }}>País:</Text> {pilot.country}
+              </Text>
+              <Text style={styles.description}>{pilot.description}</Text>
+              <View style={styles.starsContainer}>
+                {/* Repete o emoji de estrela de acordo com o número em 'stars' */}
+                <Text style={styles.starText}>{'⭐'.repeat(pilot.stars)}</Text>
+              </View>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
+// Aqui criamos toda a nossa estilização com StyleSheet
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: '#121212', // Um fundo escuro para destacar as cartas
   },
-  stepContainer: {
-    gap: 8,
+  header: {
+    padding: 20,
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  card: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 15,
+    marginVertical: 10,
+    marginHorizontal: 15,
+    overflow: 'hidden', // Garante que a imagem não saia das bordas arredondadas
+    flexDirection: 'column',
+    // Sombra para dar um efeito de elevação no iOS
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    // Sombra para dar um efeito de elevação no Android
+    elevation: 8,
+  },
+  pilotImage: {
+    width: '100%',
+    height: 250,
+    resizeMode: 'cover',
+  },
+  infoContainer: {
+    padding: 15,
+  },
+  pilotName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  pilotDetail: {
+    fontSize: 16,
+    color: '#dcdcdc',
+    marginBottom: 4,
+  },
+  description: {
+    fontSize: 14,
+    color: '#a0a0a0',
+    marginTop: 10,
+    fontStyle: 'italic',
+  },
+  starsContainer: {
+    marginTop: 12,
+    alignItems: 'flex-start',
+  },
+  starText: {
+    fontSize: 20,
   },
 });
